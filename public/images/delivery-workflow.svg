@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-labelledby="title desc">
+  <title id="title">前端项目稳定交付流程</title>
+  <desc id="desc">从需求拆解、方案设计、组件开发、接口联调、质量验证到上线复盘的六步流程</desc>
+  <rect width="760" height="420" rx="28" fill="#F5F7FA"/>
+  <g fill="none" stroke="#D5E5FA" stroke-width="2">
+    <path d="M54 82H706M54 210H706M54 338H706"/>
+    <path d="M126 44V376M380 44V376M634 44V376"/>
+  </g>
+  <path d="M126 126H380V294H634" fill="none" stroke="#2F80ED" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="18 14"/>
+  <g font-family="Inter,Arial,sans-serif" text-anchor="middle">
+    <g transform="translate(126 126)">
+      <circle r="48" fill="#2F80ED"/><text y="8" fill="#FFF" font-size="24" font-weight="700">01</text>
+      <text y="78" fill="#1F2937" font-size="18" font-weight="700">需求拆解</text><text y="103" fill="#667085" font-size="13">信息 · 状态 · 边界</text>
+    </g>
+    <g transform="translate(380 126)">
+      <circle r="48" fill="#FF6B35"/><text y="8" fill="#FFF" font-size="24" font-weight="700">02</text>
+      <text y="78" fill="#1F2937" font-size="18" font-weight="700">方案设计</text><text y="103" fill="#667085" font-size="13">结构 · 数据 · 交互</text>
+    </g>
+    <g transform="translate(380 294)">
+      <circle r="48" fill="#8B5CF6"/><text y="8" fill="#FFF" font-size="24" font-weight="700">03</text>
+      <text y="78" fill="#1F2937" font-size="18" font-weight="700">组件实施</text><text y="103" fill="#667085" font-size="13">复用 · 类型 · 状态</text>
+    </g>
+    <g transform="translate(634 294)">
+      <circle r="48" fill="#43D68D"/><text y="8" fill="#FFF" font-size="24" font-weight="700">04</text>
+      <text y="78" fill="#1F2937" font-size="18" font-weight="700">验证上线</text><text y="103" fill="#667085" font-size="13">联调 · 质量 · 复盘</text>
+    </g>
+  </g>
+  <circle cx="253" cy="126" r="8" fill="#FFD93D"/><circle cx="380" cy="210" r="8" fill="#FFD93D"/><circle cx="507" cy="294" r="8" fill="#FFD93D"/>
+</svg>

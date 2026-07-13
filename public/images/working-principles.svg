@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 360" role="img" aria-labelledby="title desc">
+  <title id="title">前端项目的三项工作原则</title>
+  <desc id="desc">会拆问题、懂得克制、交付靠谱三个相互连接的工作模块</desc>
+  <rect width="1080" height="360" rx="24" fill="#F5F7FA"/>
+  <path d="M308 180h74M698 180h74" fill="none" stroke="#D8E7FB" stroke-width="8" stroke-linecap="round" stroke-dasharray="12 14"/>
+  <g transform="translate(40 50)">
+    <rect width="268" height="260" rx="20" fill="#FFF" stroke="#D8E7FB" stroke-width="3"/>
+    <circle cx="56" cy="52" r="26" fill="#2F80ED"/><path d="M47 52h18M56 43v18" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+    <text x="98" y="58" fill="#1F2937" font-family="Arial,sans-serif" font-size="24" font-weight="700">会拆问题</text>
+    <rect x="36" y="102" width="196" height="24" rx="12" fill="#EAF2FF"/><rect x="36" y="142" width="86" height="58" rx="12" fill="#FFF0EA"/><rect x="134" y="142" width="98" height="58" rx="12" fill="#F1ECFF"/>
+    <path d="M56 224h156" stroke="#2F80ED" stroke-width="8" stroke-linecap="round"/><circle cx="88" cy="224" r="11" fill="#FFD93D"/><circle cx="180" cy="224" r="11" fill="#43D68D"/>
+  </g>
+  <g transform="translate(406 50)">
+    <rect width="268" height="260" rx="20" fill="#FFF" stroke="#FFE0D5" stroke-width="3"/>
+    <circle cx="56" cy="52" r="26" fill="#FF6B35"/><path d="M44 52h24" stroke="#FFF" stroke-width="5" stroke-linecap="round"/>
+    <text x="98" y="58" fill="#1F2937" font-family="Arial,sans-serif" font-size="24" font-weight="700">懂得克制</text>
+    <circle cx="134" cy="150" r="62" fill="#FFF7F3" stroke="#FF6B35" stroke-width="7"/>
+    <path d="M94 150h80" stroke="#FF6B35" stroke-width="8" stroke-linecap="round"/><circle cx="134" cy="150" r="14" fill="#FFD93D"/>
+    <path d="M72 228h124" stroke="#E5E7EB" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(772 50)">
+    <rect width="268" height="260" rx="20" fill="#FFF" stroke="#D6F4E5" stroke-width="3"/>
+    <circle cx="56" cy="52" r="26" fill="#43D68D"/><path d="M44 52l8 8 16-18" fill="none" stroke="#FFF" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="98" y="58" fill="#1F2937" font-family="Arial,sans-serif" font-size="24" font-weight="700">交付靠谱</text>
+    <rect x="38" y="104" width="192" height="104" rx="15" fill="#ECFBF4"/>
+    <path d="M68 142l20 20 36-42M146 128h54M146 160h40" fill="none" stroke="#24A865" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="70" y="226" width="128" height="12" rx="6" fill="#43D68D"/>
+  </g>
+</svg>

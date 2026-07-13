@@ -1,49 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="abstract cat tech mark">
-  <defs>
-    <linearGradient id="bg" x1="32" y1="18" x2="224" y2="238" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#39d8c2"/>
-      <stop offset="0.48" stop-color="#17151f"/>
-      <stop offset="1" stop-color="#ff745c"/>
-    </linearGradient>
-    <linearGradient id="glass" x1="67" y1="82" x2="194" y2="178" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f8f3e7" stop-opacity="0.92"/>
-      <stop offset="0.42" stop-color="#8ff5e8" stop-opacity="0.72"/>
-      <stop offset="1" stop-color="#ffb35c" stop-opacity="0.8"/>
-    </linearGradient>
-    <radialGradient id="halo" cx="32%" cy="24%" r="78%">
-      <stop offset="0" stop-color="#f8f3e7" stop-opacity="0.72"/>
-      <stop offset="0.35" stop-color="#39d8c2" stop-opacity="0.34"/>
-      <stop offset="1" stop-color="#07080d" stop-opacity="0"/>
-    </radialGradient>
-    <filter id="softShadow" x="-25%" y="-25%" width="150%" height="150%">
-      <feDropShadow dx="0" dy="16" stdDeviation="13" flood-color="#020307" flood-opacity="0.42"/>
-    </filter>
-  </defs>
-
-  <rect width="256" height="256" rx="58" fill="#08090f"/>
-  <path d="M58 18h140c24 0 40 16 40 40v140c0 24-16 40-40 40H58c-24 0-40-16-40-40V58c0-24 16-40 40-40Z" fill="url(#bg)" filter="url(#softShadow)"/>
-  <path d="M36 194C74 139 127 113 224 110v88c0 15-11 26-26 26H58c-10 0-19-6-24-15Z" fill="#08090f" opacity="0.74"/>
-  <path d="M42 68c0-19 15-34 34-34h104c19 0 34 15 34 34v8C150 79 93 102 42 139Z" fill="url(#halo)" opacity="0.9"/>
-
-  <g filter="url(#softShadow)">
-    <path d="M71 90 59 51c-2-7 6-13 12-9l35 24c7-2 14-3 22-3s15 1 22 3l35-24c6-4 14 2 12 9l-12 39c16 16 25 38 25 63 0 51-36 77-82 77s-82-26-82-77c0-25 9-47 25-63Z" fill="#11121a"/>
-    <path d="M72 92 62 58l38 27c9-3 18-5 28-5s19 2 28 5l38-27-10 34c14 14 22 34 22 57 0 42-30 65-78 65s-78-23-78-65c0-23 8-43 22-57Z" fill="#f6efe2"/>
-  </g>
-
-  <path d="M77 127c0-17 14-31 31-31h40c17 0 31 14 31 31v18c0 17-14 31-31 31h-40c-17 0-31-14-31-31Z" fill="#0b0c12"/>
-  <path d="M85 127c0-12 10-22 22-22h42c12 0 22 10 22 22v17c0 12-10 22-22 22h-42c-12 0-22-10-22-22Z" fill="url(#glass)" opacity="0.95"/>
-  <path d="M96 118c16-7 48-8 65 2" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" opacity="0.52"/>
-  <path d="M104 136h16" stroke="#0b0c12" stroke-width="9" stroke-linecap="round"/>
-  <path d="M136 136h16" stroke="#0b0c12" stroke-width="9" stroke-linecap="round"/>
-  <path d="M121 153c4 4 10 6 16 0" fill="none" stroke="#0b0c12" stroke-width="6" stroke-linecap="round"/>
-
-  <path d="M73 150H45m29 15-24 8m132-23h29m-29 15 24 8" fill="none" stroke="#39d8c2" stroke-width="7" stroke-linecap="round"/>
-  <path d="M70 181h-9c-6 0-11 5-11 11v5m136-16h9c6 0 11 5 11 11v5" fill="none" stroke="#ffb35c" stroke-width="6" stroke-linecap="round"/>
-  <circle cx="45" cy="150" r="6" fill="#39d8c2"/>
-  <circle cx="211" cy="150" r="6" fill="#39d8c2"/>
-  <circle cx="50" cy="197" r="5" fill="#ffb35c"/>
-  <circle cx="206" cy="197" r="5" fill="#ffb35c"/>
-  <circle cx="60" cy="63" r="7" fill="#39d8c2" opacity="0.96"/>
-  <circle cx="196" cy="66" r="8" fill="#ff745c" opacity="0.94"/>
-  <circle cx="188" cy="205" r="9" fill="#39d8c2" opacity="0.86"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#FFFFFF"/>
+  <path d="M45 15A23 23 0 1 0 51 42" fill="none" stroke="#2F80ED" stroke-width="10" stroke-linecap="round"/>
+  <path d="M45 15l8-5" fill="none" stroke="#FF6B35" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="48" cy="27" r="5" fill="#FFD93D"/>
 </svg>

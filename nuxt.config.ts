@@ -1,15 +1,24 @@
 export default defineNuxtConfig({
   ssr: true,
   compatibilityDate: '2025-01-01',
-  css: ['~/assets/css/main.css'],
+  modules: ['@nuxtjs/i18n'],
+  css: ['~/assets/css/main.scss'],
+  i18n: {
+    locales: [
+      { code: 'zh-CN', language: 'zh-CN', name: '简体中文' }
+    ],
+    defaultLocale: 'zh-CN',
+    strategy: 'no_prefix',
+    detectBrowserLanguage: false
+  },
   app: {
     head: {
       htmlAttrs: {
         lang: 'zh-CN'
       },
-      titleTemplate: '%s · 肥猫的前端札记',
+      titleTemplate: '%s · Fei Mao',
       meta: [
-        { name: 'theme-color', content: '#0d0e12' },
+        { name: 'theme-color', content: '#ffffff' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }
       ],
       link: [
@@ -18,7 +27,7 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
         {
           rel: 'preload',
-          href: '/images/hero-tech-blog.png',
+          href: '/images/hero-bright-engineering.svg',
           as: 'image',
           fetchpriority: 'high'
         }
@@ -28,7 +37,8 @@ export default defineNuxtConfig({
   routeRules: {
     '/': {
       prerender: true
-    }
+    },
+    '/frontend-playbook': { redirect: '/tools' }
   },
   nitro: {
     compressPublicAssets: true,
@@ -37,7 +47,13 @@ export default defineNuxtConfig({
       routes: ['/']
     }
   },
+  vite: {
+    optimizeDeps: {
+      exclude: ['gsap', 'gsap/ScrollTrigger']
+    }
+  },
   experimental: {
+    appManifest: false,
     payloadExtraction: true
   }
 })

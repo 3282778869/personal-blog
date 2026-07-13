@@ -1,6 +1,6 @@
-# 肥猫的前端札记
+# 肥猫 · 前端工程与产品实践
 
-Nuxt 3 SSR personal blog with GSAP powered page transitions, click effects, and scroll-triggered storytelling.
+Nuxt 3 SSR frontend portfolio with real project experience, GSAP motion, multilingual content, and responsive interaction design.
 
 ## Tech Stack
 
@@ -20,3 +20,30 @@ npm run preview
 ```
 
 Default local URL: `http://localhost:3000`
+
+## Production Deploy
+
+Build Nuxt first, then run the generated Nitro server with PM2:
+
+```bash
+npm ci
+npm run build
+npm run pm2:start
+pm2 save
+```
+
+Update an existing PM2 process after pulling new code:
+
+```bash
+npm ci
+npm run deploy:pm2
+pm2 save
+```
+
+PM2 helpers:
+
+```bash
+npm run pm2:logs
+npm run pm2:restart
+npm run pm2:stop
+```

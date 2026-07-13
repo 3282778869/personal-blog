@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 1024" role="img" aria-labelledby="title desc">
+  <title id="title">明亮的前端工程与产品实践插画</title>
+  <desc id="desc">浏览器界面、组件卡片与连接节点组成的抽象技术场景</desc>
+  <rect width="1536" height="1024" fill="#FFFFFF"/>
+  <circle cx="1280" cy="190" r="240" fill="#F2F7FF"/>
+  <circle cx="1130" cy="790" r="280" fill="#FFF7F2"/>
+  <g opacity=".7" fill="none" stroke="#D8E8FC" stroke-width="2">
+    <path d="M720 160H1450M650 260H1360M760 865H1480"/>
+    <path d="M860 80V940M1040 60V960M1220 90V900M1400 120V880"/>
+  </g>
+  <g transform="translate(760 190)">
+    <rect width="610" height="500" rx="28" fill="#FFFFFF" stroke="#DCE6F3" stroke-width="4"/>
+    <rect width="610" height="64" rx="28" fill="#F5F7FA"/>
+    <circle cx="34" cy="32" r="8" fill="#FF6B35"/><circle cx="60" cy="32" r="8" fill="#FFD93D"/><circle cx="86" cy="32" r="8" fill="#43D68D"/>
+    <rect x="128" y="20" width="300" height="24" rx="12" fill="#E5E7EB"/>
+    <rect x="36" y="102" width="210" height="146" rx="18" fill="#EDF5FF"/>
+    <rect x="268" y="102" width="306" height="66" rx="18" fill="#FFF0EA"/>
+    <rect x="268" y="188" width="142" height="128" rx="18" fill="#F1ECFF"/>
+    <rect x="432" y="188" width="142" height="128" rx="18" fill="#ECFBF4"/>
+    <rect x="36" y="270" width="210" height="166" rx="18" fill="#FFF9DB"/>
+    <rect x="268" y="338" width="306" height="98" rx="18" fill="#EDF5FF"/>
+    <path d="M72 198l44-48 34 25 54-62" fill="none" stroke="#2F80ED" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="204" cy="113" r="13" fill="#FF6B35"/>
+    <path d="M302 136h122" stroke="#FF6B35" stroke-width="13" stroke-linecap="round"/><path d="M454 136h82" stroke="#FFD93D" stroke-width="13" stroke-linecap="round"/>
+    <circle cx="338" cy="250" r="28" fill="#8B5CF6"/><circle cx="502" cy="250" r="28" fill="#43D68D"/>
+  </g>
+  <g fill="none" stroke="#2F80ED" stroke-width="9" stroke-linecap="round">
+    <path d="M705 370C610 370 600 510 700 510"/><path d="M1380 350c86 0 86 120 5 120"/>
+  </g>
+  <g fill="#FFD93D"><circle cx="680" cy="370" r="18"/><circle cx="1410" cy="470" r="18"/></g>
+  <g transform="translate(685 730)">
+    <path d="M90 8A70 70 0 1 0 108 90" fill="none" stroke="#2F80ED" stroke-width="22" stroke-linecap="round"/>
+    <path d="M90 8l28-18" fill="none" stroke="#FF6B35" stroke-width="22" stroke-linecap="round"/>
+    <circle cx="102" cy="46" r="12" fill="#FFD93D"/>
+  </g>
+</svg>

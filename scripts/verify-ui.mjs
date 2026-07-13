@@ -9,6 +9,9 @@ const port = 4300 + Math.floor(Math.random() * 400)
 const baseURL = `http://127.0.0.1:${port}`
 const screenshotDir = resolve(root, 'artifacts/verification')
 const browserCandidates = [
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  '/Applications/Chromium.app/Contents/MacOS/Chromium',
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
   'C:/Program Files/Google/Chrome/Application/chrome.exe',

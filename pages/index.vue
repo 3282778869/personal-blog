@@ -1,19 +1,11 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { getPostCategory, posts as postSource, skills } from '~/data/portfolio-content'
 
-type TechItem = {
-  name: string
-  summary: string
-  detail: string
-  accent: string
-}
-
-type PostItem = {
-  title: string
-  description: string
-  category: string
-  date: string
-  readTime: string
+type HighlightItem = {
+  value: string
+  label: string
+  text: string
 }
 
 type TimelineItem = {
@@ -23,101 +15,36 @@ type TimelineItem = {
 }
 
 const pageRef = ref<HTMLElement | null>(null)
+const activeCategory = ref('all')
+const email = ref('')
+const subscribeState = ref<'idle' | 'success' | 'error'>('idle')
+const { locale, t, tm } = useI18n()
 
-const technologies: TechItem[] = [
-  {
-    name: 'Nuxt 3',
-    summary: 'SSR / Nitro / Route Rules',
-    detail: '用服务端渲染承接首屏内容，结合预渲染、资源压缩和元信息优化，让博客打开更快。',
-    accent: 'teal'
-  },
-  {
-    name: 'Vue 3',
-    summary: 'Composition API / SFC',
-    detail: '组件结构保持轻量，页面数据可直接参与 SSR，交互逻辑在客户端按需激活。',
-    accent: 'coral'
-  },
-  {
-    name: 'TypeScript',
-    summary: 'Typed Content Model',
-    detail: '文章、技术栈、时间线都保留类型约束，后续接内容系统时更容易扩展。',
-    accent: 'amber'
-  },
-  {
-    name: 'GSAP',
-    summary: 'ScrollTrigger / Motion',
-    detail: '首屏入场、滚动显现、卡片错层和点击粒子都由 GSAP 驱动，并尊重系统减弱动画设置。',
-    accent: 'violet'
-  },
-  {
-    name: 'Vite',
-    summary: 'Fast Dev / Optimized Bundles',
-    detail: 'Nuxt 默认开发体验很快，适合个人博客持续迭代视觉实验和交互细节。',
-    accent: 'lime'
-  },
-  {
-    name: 'Web Performance',
-    summary: 'SEO / A11y / Responsive',
-    detail: '首屏图预加载、语义化结构、移动端布局和 content-visibility 共同减少无效渲染成本。',
-    accent: 'blue'
-  }
-]
+const heroHighlights = computed(() => tm('heroHighlights') as unknown as HighlightItem[])
+const timeline = computed(() => tm('timeline') as unknown as TimelineItem[])
+const technologies = skills
+const skillAccents = ['teal', 'coral', 'amber', 'violet', 'lime', 'blue']
+const posts = postSource.map(post => ({ ...post, category: getPostCategory(post.slug) }))
+const postCategories = computed(() => ['all', ...new Set(posts.map((post) => post.category))])
+const filteredPosts = computed(() =>
+  activeCategory.value === 'all' ? posts : posts.filter((post) => post.category === activeCategory.value)
+)
 
-const posts: PostItem[] = [
-  {
-    title: 'Nuxt 3 SSR 首屏优化笔记',
-    description: '从页面数据、Head 元信息、静态资源预加载和 Nitro 规则入手，整理个人博客的首屏体验。',
-    category: 'SSR',
-    date: '2026.06.11',
-    readTime: '8 min'
-  },
-  {
-    title: '用 GSAP 做有节奏的滚动叙事',
-    description: 'ScrollTrigger 不只是淡入淡出，关键是让内容密度、动效速度和阅读节奏互相配合。',
-    category: 'Motion',
-    date: '2026.05.29',
-    readTime: '6 min'
-  },
-  {
-    title: '移动端博客界面的触感设计',
-    description: '导航、按钮、高亮、卡片和点击反馈都应该照顾拇指操作，而不是只缩小桌面布局。',
-    category: 'Mobile',
-    date: '2026.05.04',
-    readTime: '5 min'
-  }
-]
+watch(locale, () => {
+  activeCategory.value = 'all'
+})
 
-const timeline: TimelineItem[] = [
-  {
-    year: '2024',
-    title: '从业务页面走向工程化',
-    text: '开始把组件拆分、状态管理、构建速度和团队协作视为同一件事。'
-  },
-  {
-    year: '2025',
-    title: '专注性能和动效表达',
-    text: '持续研究 SSR、首屏指标、动画编排，以及如何让视觉服务于内容。'
-  },
-  {
-    year: '2026',
-    title: '把博客变成前端实验室',
-    text: '用 Nuxt 3 记录技术判断，也把每次交互实验沉淀成可复用的页面经验。'
-  }
-]
-
-useServerSeoMeta({
-  title: '首页',
-  description: '肥猫的个人前端博客，记录 Nuxt 3 SSR、Vue、TypeScript、GSAP 动效和前端性能实践。',
-  ogTitle: '肥猫的前端札记',
-  ogDescription: '一个使用 Nuxt 3 SSR 和 GSAP 打造的花哨个人博客首页。',
-  ogImage: '/images/hero-tech-blog.png',
+useSeoMeta({
+  title: () => t('seo.title'),
+  description: () => t('seo.description'),
+  ogTitle: () => t('seo.siteName'),
+  ogDescription: () => t('seo.ogDescription'),
+  ogImage: '/images/hero-bright-engineering.svg',
   twitterCard: 'summary_large_image'
 })
 
 useHead({
-  bodyAttrs: {
-    class: 'blog-home'
-  }
+  titleTemplate: () => `%s · ${t('seo.siteName')}`
 })
 
 let removeClickListener: (() => void) | undefined
@@ -125,7 +52,7 @@ let cleanupMotion: (() => void) | undefined
 
 onMounted(async () => {
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const pointerHandler = (event: PointerEvent) => createClickBurst(event, reduceMotion ? undefined : window.__blogGsap)
+  const pointerHandler = (event: PointerEvent) => createClickBurst(event, reduceMotion ? undefined : window.__portfolioGsap)
 
   document.addEventListener('pointerdown', pointerHandler, { passive: true })
   removeClickListener = () => document.removeEventListener('pointerdown', pointerHandler)
@@ -139,7 +66,7 @@ onMounted(async () => {
   const gsap = gsapModule.gsap
   const ScrollTrigger = scrollTriggerModule.ScrollTrigger
 
-  window.__blogGsap = gsap
+  window.__portfolioGsap = gsap
   gsap.registerPlugin(ScrollTrigger)
 
   const context = gsap.context(() => {
@@ -208,6 +135,21 @@ onMounted(async () => {
       })
     })
 
+    gsap.utils.toArray<HTMLElement>('.highlight-card, .lab-card').forEach((card, index) => {
+      gsap.from(card, {
+        y: 34,
+        opacity: 0,
+        duration: 0.72,
+        delay: index * 0.03,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: card,
+          start: 'top 94%',
+          toggleActions: 'play none none reverse'
+        }
+      })
+    })
+
     gsap.from('.profile-band__meter span', {
       scaleX: 0,
       duration: 1.2,
@@ -232,8 +174,6 @@ onMounted(async () => {
     })
 
     gsap.to('.top-nav', {
-      backgroundColor: 'rgba(13, 14, 18, 0.82)',
-      borderColor: 'rgba(255, 255, 255, 0.16)',
       boxShadow: '0 18px 60px rgba(0, 0, 0, 0.26)',
       scrollTrigger: {
         trigger: '.hero',
@@ -246,7 +186,7 @@ onMounted(async () => {
 
   cleanupMotion = () => {
     context.revert()
-    window.__blogGsap = undefined
+    window.__portfolioGsap = undefined
   }
 })
 
@@ -255,7 +195,7 @@ onBeforeUnmount(() => {
   cleanupMotion?.()
 })
 
-function createClickBurst(event: PointerEvent, gsap?: BlogGsap) {
+function createClickBurst(event: PointerEvent, gsap?: PortfolioGsap) {
   const target = event.target as HTMLElement | null
 
   if (target?.closest('input, textarea, select')) {
@@ -314,37 +254,34 @@ function getParticleAngle(element: Element) {
 
   return Number.isFinite(degrees) ? (degrees * Math.PI) / 180 : 0
 }
+
+function getCategoryLabel(category: string) {
+  return category === 'all' ? t('postsSection.all') : category
+}
+
+function handleSubscribe() {
+  subscribeState.value = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value) ? 'success' : 'error'
+}
 </script>
 
 <script lang="ts">
-type BlogGsap = typeof import('gsap').gsap
+type PortfolioGsap = typeof import('gsap').gsap
 
 declare global {
   interface Window {
-    __blogGsap?: BlogGsap
+    __portfolioGsap?: PortfolioGsap
   }
 }
 </script>
 
 <template>
-  <main ref="pageRef" class="site-shell">
-    <nav class="top-nav" aria-label="主导航">
-      <a class="brand" href="#top" aria-label="返回首页">
-        <span class="brand__mark">肥</span>
-        <span class="brand__text">肥猫</span>
-      </a>
-      <div class="nav-links">
-        <a href="#tech">技术栈</a>
-        <a href="#posts">文章</a>
-        <a href="#about">关于</a>
-      </div>
-      <a class="nav-action" href="mailto:hello@feimao.dev">联系</a>
-    </nav>
+  <main id="main-content" ref="pageRef" class="site-shell" tabindex="-1">
+    <SiteNav />
 
     <section id="top" class="hero" aria-labelledby="hero-title">
       <div class="hero__image" aria-hidden="true">
         <img
-          src="/images/hero-tech-blog.png"
+          src="/images/hero-bright-engineering.svg"
           width="1536"
           height="1024"
           alt=""
@@ -356,84 +293,106 @@ declare global {
 
       <div class="hero__inner">
         <div class="hero__copy">
-          <p class="eyebrow" data-hero-in>个人博客 / 前端实验室</p>
-          <h1 id="hero-title" data-hero-in>肥猫的前端札记</h1>
+          <p class="eyebrow" data-hero-in>{{ t('hero.eyebrow') }}</p>
+          <h1 id="hero-title" data-hero-in>{{ t('hero.title') }}</h1>
           <p class="hero__lead" data-hero-in>
-            我写 Nuxt、Vue、动效、性能和工程化，也把每一次页面实验变成可以复盘的技术笔记。
+            {{ t('hero.lead') }}
           </p>
           <div class="hero__actions" data-hero-in>
-            <a class="button button--primary" href="#posts">阅读文章</a>
-            <a class="button button--ghost" href="#tech">查看技术</a>
+            <a class="button button--primary" href="#posts">{{ t('hero.primary') }}</a>
+            <a class="button button--ghost" href="#tech">{{ t('hero.secondary') }}</a>
           </div>
           <dl class="hero__stats" data-hero-in>
             <div>
-              <dt>Core</dt>
-              <dd>Nuxt 3 SSR</dd>
+              <dt>{{ t('hero.stats.core') }}</dt>
+              <dd>{{ t('hero.stats.coreValue') }}</dd>
             </div>
             <div>
-              <dt>Motion</dt>
-              <dd>GSAP</dd>
+              <dt>{{ t('hero.stats.motion') }}</dt>
+              <dd>{{ t('hero.stats.motionValue') }}</dd>
             </div>
             <div>
-              <dt>Focus</dt>
-              <dd>Frontend</dd>
+              <dt>{{ t('hero.stats.focus') }}</dt>
+              <dd>{{ t('hero.stats.focusValue') }}</dd>
             </div>
           </dl>
+          <div class="hero-highlights" data-hero-in>
+            <article v-for="item in heroHighlights" :key="item.label" class="highlight-card">
+              <strong>{{ item.value }}</strong>
+              <span>{{ item.label }}</span>
+              <p>{{ item.text }}</p>
+            </article>
+          </div>
         </div>
 
-        <aside class="signal-panel" aria-label="作者状态">
+        <aside class="signal-panel" :aria-label="t('hero.signalAria')">
           <div class="signal-panel__top">
-            <span>Now</span>
-            <strong>Building</strong>
+            <span>{{ t('hero.signalLabel') }}</span>
+            <strong>{{ t('hero.signalValue') }}</strong>
           </div>
-          <p>用 SSR 保住首屏，用动效放大表达，用细节照顾移动端体验。</p>
-          <div class="signal-panel__chips" aria-label="当前关注方向">
-            <span>SEO</span>
-            <span>Motion</span>
-            <span>DX</span>
-            <span>A11y</span>
+          <p>{{ t('hero.signalText') }}</p>
+          <div class="signal-panel__chips" :aria-label="t('hero.chipsAria')">
+            <span>Vue 3</span>
+            <span>TypeScript</span>
+            <span>Nuxt 3</span>
+            <span>Electron</span>
           </div>
         </aside>
       </div>
 
-      <a class="scroll-cue" href="#tech" aria-label="前往技术栈">
+      <a class="scroll-cue" href="#tech" :aria-label="t('hero.scroll')">
         <span />
       </a>
     </section>
 
     <section id="tech" class="section tech-section" aria-labelledby="tech-title">
       <div class="section__heading" data-reveal>
-        <p class="eyebrow">Frontend Stack</p>
-        <h2 id="tech-title">前端需要的技术，我都放在这里</h2>
+        <p class="eyebrow">{{ t('tech.eyebrow') }}</p>
+        <h2 id="tech-title">{{ t('tech.title') }}</h2>
         <p>
-          这个博客本身使用 Nuxt 3 SSR、Vue 3、TypeScript 和 GSAP 搭建，后续也适合继续接入内容管理、搜索和评论。
+          {{ t('tech.description') }}
         </p>
       </div>
 
-      <div class="tech-grid" aria-label="技术栈列表">
+      <div class="tech-grid" :aria-label="t('tech.listAria')">
         <article
-          v-for="tech in technologies"
+          v-for="(tech, index) in technologies"
           :key="tech.name"
           class="tech-card"
-          :data-accent="tech.accent"
+          :data-accent="skillAccents[index]"
         >
           <div class="tech-card__header">
             <h3>{{ tech.name }}</h3>
             <span>{{ tech.summary }}</span>
           </div>
           <p>{{ tech.detail }}</p>
+          <NuxtLink class="tech-card__link" :to="`/skills/${tech.slug}`">查看能力详情 →</NuxtLink>
         </article>
       </div>
     </section>
 
     <section id="posts" class="section posts-section" aria-labelledby="posts-title">
       <div class="section__heading" data-reveal>
-        <p class="eyebrow">Selected Notes</p>
-        <h2 id="posts-title">最近写下的前端观察</h2>
+        <p class="eyebrow">{{ t('postsSection.eyebrow') }}</p>
+        <h2 id="posts-title">{{ t('postsSection.title') }}</h2>
+        <p>{{ t('postsSection.description') }}</p>
+      </div>
+
+      <div class="post-filters" :aria-label="t('postsSection.filters')">
+        <button
+          v-for="category in postCategories"
+          :key="category"
+          type="button"
+          :class="{ 'is-active': activeCategory === category }"
+          :aria-pressed="activeCategory === category"
+          @click="activeCategory = category"
+        >
+          {{ getCategoryLabel(category) }}
+        </button>
       </div>
 
       <div class="post-grid">
-        <article v-for="post in posts" :key="post.title" class="post-card">
+        <article v-for="post in filteredPosts" :key="post.title" class="post-card">
           <div class="post-card__meta">
             <span>{{ post.category }}</span>
             <time>{{ post.date }}</time>
@@ -441,8 +400,7 @@ declare global {
           <h3>{{ post.title }}</h3>
           <p>{{ post.description }}</p>
           <div class="post-card__footer">
-            <span>{{ post.readTime }}</span>
-            <a href="#about" aria-label="查看作者介绍">Read</a>
+            <NuxtLink :to="`/posts/${post.slug}`" :aria-label="`阅读：${post.title}`">阅读全文</NuxtLink>
           </div>
         </article>
       </div>
@@ -450,26 +408,25 @@ declare global {
 
     <section id="about" class="profile-band" aria-labelledby="about-title" data-reveal>
       <div>
-        <p class="eyebrow">About</p>
-        <h2 id="about-title">肥猫 / Fei Mao</h2>
+        <p class="eyebrow">{{ t('about.eyebrow') }}</p>
+        <h2 id="about-title">{{ t('about.title') }}</h2>
         <p>
-          前端开发者，偏爱有质感的界面、稳定的工程结构和真实可感的交互反馈。这个博客会持续记录我对
-          Nuxt、Vue、动画、性能和产品体验的实践。
+          {{ t('about.text') }}
         </p>
       </div>
       <div class="profile-band__panel">
-        <span>SSR Readiness</span>
+        <span>{{ t('about.readiness') }}</span>
         <div class="profile-band__meter" aria-hidden="true">
           <span />
         </div>
-        <strong>96%</strong>
+        <strong>{{ t('about.badge') }}</strong>
       </div>
     </section>
 
     <section class="section timeline-section" aria-labelledby="timeline-title">
       <div class="section__heading" data-reveal>
-        <p class="eyebrow">Roadmap</p>
-        <h2 id="timeline-title">技术路径</h2>
+        <p class="eyebrow">{{ t('timelineSection.eyebrow') }}</p>
+        <h2 id="timeline-title">{{ t('timelineSection.title') }}</h2>
       </div>
 
       <div class="timeline">
@@ -486,14 +443,19 @@ declare global {
 
     <section class="subscribe-section" aria-labelledby="subscribe-title" data-reveal>
       <div>
-        <p class="eyebrow">Newsletter</p>
-        <h2 id="subscribe-title">把复杂问题写清楚</h2>
+        <p class="eyebrow">{{ t('subscribe.eyebrow') }}</p>
+        <h2 id="subscribe-title">{{ t('subscribe.title') }}</h2>
       </div>
-      <form class="subscribe-form">
-        <label class="sr-only" for="email">邮箱</label>
-        <input id="email" type="email" placeholder="you@example.com" autocomplete="email">
-        <button type="submit">订阅</button>
+      <form class="subscribe-form" novalidate @submit.prevent="handleSubscribe">
+        <label class="sr-only" for="email">{{ t('subscribe.email') }}</label>
+        <input id="email" v-model="email" type="email" :placeholder="t('subscribe.placeholder')" autocomplete="email" :aria-invalid="subscribeState === 'error'" aria-describedby="subscribe-status">
+        <button type="submit">{{ t('subscribe.button') }}</button>
+        <p id="subscribe-status" class="subscribe-form__status" :class="`is-${subscribeState}`" aria-live="polite">
+          <template v-if="subscribeState === 'success'">谢谢，订阅投递功能正在准备中。</template>
+          <template v-else-if="subscribeState === 'error'">请输入有效的邮箱地址。</template>
+        </p>
       </form>
     </section>
+    <SiteFooter />
   </main>
 </template>

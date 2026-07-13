@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 220" role="img" aria-labelledby="title">
+  <title id="title">会拆问题</title>
+  <rect width="320" height="220" rx="18" fill="#F5F7FA"/>
+  <rect x="20" y="18" width="280" height="184" rx="16" fill="#FFF" stroke="#D8E7FB" stroke-width="3"/>
+  <circle cx="62" cy="58" r="22" fill="#2F80ED"/><path d="M54 58h16M62 50v16" stroke="#FFF" stroke-width="4" stroke-linecap="round"/>
+  <text x="98" y="65" fill="#1F2937" font-family="Arial,sans-serif" font-size="22" font-weight="700">会拆问题</text>
+  <rect x="48" y="96" width="224" height="18" rx="9" fill="#EAF2FF"/>
+  <rect x="48" y="128" width="104" height="42" rx="10" fill="#FFF0EA"/><rect x="164" y="128" width="108" height="42" rx="10" fill="#F1ECFF"/>
+  <path d="M76 184h168" stroke="#2F80ED" stroke-width="7" stroke-linecap="round"/><circle cx="110" cy="184" r="9" fill="#FFD93D"/><circle cx="210" cy="184" r="9" fill="#43D68D"/>
+</svg>

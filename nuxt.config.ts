@@ -1,4 +1,9 @@
 export default defineNuxtConfig({
+  runtimeConfig: {
+    public: {
+      siteUrl: ''
+    }
+  },
   ssr: true,
   compatibilityDate: '2025-01-01',
   modules: ['@nuxtjs/i18n'],
@@ -19,7 +24,8 @@ export default defineNuxtConfig({
       titleTemplate: '%s · Fei Mao',
       meta: [
         { name: 'theme-color', content: '#ffffff' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'baidu-site-verification', content: 'codeva-UeMYLNIdOD' }
       ],
       link: [
         { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
@@ -38,7 +44,9 @@ export default defineNuxtConfig({
     '/': {
       prerender: true
     },
-    '/frontend-playbook': { redirect: '/tools' }
+    '/frontend-playbook': { redirect: '/tools' },
+    '/robots.txt': { headers: { 'cache-control': 'public, max-age=3600' } },
+    '/sitemap.xml': { headers: { 'cache-control': 'public, max-age=3600' } }
   },
   nitro: {
     compressPublicAssets: true,

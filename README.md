@@ -47,3 +47,13 @@ npm run pm2:logs
 npm run pm2:restart
 npm run pm2:stop
 ```
+
+## 百度 SEO
+
+生产环境配置站点正式域名：
+
+```bash
+NUXT_PUBLIC_SITE_URL=https://your-domain.com
+```
+
+项目已在全局页面头部配置百度站点验证码。部署后可访问 `/robots.txt` 和 `/sitemap.xml`，在百度搜索资源平台完成站点验证后，提交 `https://your-domain.com/sitemap.xml`。

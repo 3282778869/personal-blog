@@ -1,3 +1,3 @@
 <template>
-  <StudioPage label="项目案例" title="两个项目，两种交付方式" intro="从网站到微信小游戏，看看真实项目怎样组织内容、保存进度和验证体验。"><CaseLinks /></StudioPage>
+  <StudioPage label="项目案例" title="三个项目，三种开发实践" intro="从日历里找回一笔午餐，在画里放大一只纸鹤，或把本地项目部署上线。每篇案例都从一个具体操作讲到实现和验收。"><CaseLinks /></StudioPage>
 </template>

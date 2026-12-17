@@ -21,7 +21,7 @@ const results=computed(()=>groups.value.includes(group.value)?data.value.filter(
 <template>
  <StudioPage title="全站搜索" label="查找内容" intro="搜索公开的指南、工具、学习内容与案例。请勿输入查询码或隐私信息。">
   <SiteSearch/>
-  <div v-if="!q" class="fm-row"><NuxtLink v-for="word in ['Nginx','部署','Vue','画里寻物']" :key="word" :to="{path:'/search',query:{q:word}}" class="fm-btn alt">{{ word }}</NuxtLink></div>
+  <div v-if="!q" class="fm-row"><NuxtLink v-for="word in ['Nginx','部署','Vue','拾光岁笺','画里寻物']" :key="word" :to="{path:'/search',query:{q:word}}" class="fm-btn alt">{{ word }}</NuxtLink></div>
   <p v-else-if="status==='pending'||status==='idle'" role="status">正在查找…</p>
   <p v-else-if="error" role="alert">暂时无法搜索，请稍后重试或浏览网站地图。</p>
   <template v-else>

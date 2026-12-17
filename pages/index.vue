@@ -58,11 +58,14 @@ useHead({ titleTemplate: '%s · 肥猫开发指南' })
         <div class="fm-row"><NuxtLink class="fm-link" to="/build/create?from=test">已有代码，从本地验收开始 →</NuxtLink><NuxtLink class="fm-link" to="/build/create?from=deploy">已有服务器，从部署开始 →</NuxtLink></div>
       </section>
       <section class="fm-block"><div class="fm-head"><h2>常用开发工具</h2><NuxtLink to="/tools">全部工具 →</NuxtLink></div><ToolLinks /></section>
-      <section class="fm-block fm-grid">
-        <div><h2>真实项目案例</h2><CaseLinks /></div>
-        <div><h2>推荐学习</h2><div class="v-list">
+      <section class="fm-block">
+        <div class="fm-head"><h2>真实项目案例</h2><NuxtLink to="/cases">全部案例 →</NuxtLink></div>
+        <CaseLinks />
+      </section>
+      <section class="fm-block fm-head">
+        <h2>推荐学习</h2><div class="fm-row">
           <NuxtLink v-for="d in links('/learning-guide/linux','/learning-guide/go','/learning-guide/vue3','/articles','/knowledge')" :key="d.path" :to="d.path">{{ d.title }} →</NuxtLink>
-        </div></div>
+        </div>
       </section>
       <section class="fm-block fm-head"><h2>开发过程中遇到了问题？</h2><div class="fm-row"><NuxtLink to="/support/new" class="fm-btn">免费提交问题</NuxtLink><NuxtLink to="/support/tickets" class="fm-btn alt">查询我的工单</NuxtLink></div></section>
     </div>

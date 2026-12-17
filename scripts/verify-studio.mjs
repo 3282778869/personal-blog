@@ -14,7 +14,11 @@ try {
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
   page.on('console', m => { if (m.type() === 'error') errors.push(m.text()) })
-  const go = path => page.goto(url + path, { waitUntil: 'networkidle' })
+  // Page interactions need hydration, not completion of background analytics.
+  const go = async path => {
+    await page.goto(url + path, { waitUntil: 'load' })
+    await page.waitForFunction(() => document.body.dataset.theme)
+  }
   const click = text => page.getByText(text, { exact: true }).first().click()
   const download = async text => {
     const file = page.waitForEvent('download')
@@ -98,6 +102,18 @@ try {
     await page.getByRole('button', { name: '搜索', exact: true }).click()
     await page.locator('a.fm-card[href="/cases/painting"]').click()
     await page.waitForURL('**/cases/painting')
+    await go('/search?q=拾光岁笺')
+    await page.locator('a.fm-card[href="/cases/timememo"]').click()
+    await page.waitForURL('**/cases/timememo')
+    const preview=page.locator('.preview img')
+    await preview.evaluate(img=>img.decode())
+    for(const name of ['日历','我的','首页']){
+      await page.getByRole('button',{name,exact:true}).click()
+      assert.equal(await preview.getAttribute('alt'),'拾光岁笺'+name+'界面示例')
+    }
+    await page.getByText('返回项目案例 →').click()
+    await page.waitForURL('**/cases')
+    assert.equal(await page.locator('.cases .case').count(),3)
     await go('/build/create?from=deploy')
     await page.locator('form select').first().selectOption('工具网站')
     await page.locator('.fm-preview').getByText(/正常与错误输入/).waitFor()

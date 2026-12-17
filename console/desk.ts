@@ -3,6 +3,8 @@ import type { InjectionKey, Ref } from 'vue'
 import type { Settings, Ticket } from '~/utils/support'
 
 export type Board = {
+  WeekStart: number
+  WeeklyUsed: number
   Items: Ticket[]
   Settings: Settings
   Income: number

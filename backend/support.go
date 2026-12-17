@@ -38,6 +38,9 @@ CREATE TABLE IF NOT EXISTS tickets(id TEXT PRIMARY KEY, proof TEXT UNIQUE NOT NU
 CREATE TABLE IF NOT EXISTS config(id INTEGER PRIMARY KEY, data BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS audit(seq INTEGER PRIMARY KEY, stamp INTEGER, actor TEXT, action TEXT, ticket TEXT, detail BLOB);
 CREATE TABLE IF NOT EXISTS ledger(reference TEXT PRIMARY KEY, ticket TEXT, cents INTEGER, stamp INTEGER);
+CREATE TABLE IF NOT EXISTS daily_ips(day TEXT NOT NULL, tag BLOB NOT NULL, address BLOB NOT NULL, latest INTEGER NOT NULL, PRIMARY KEY(day,tag));
+CREATE INDEX IF NOT EXISTS ip_latest ON daily_ips(day,latest DESC);
+CREATE UNIQUE INDEX IF NOT EXISTS quota_release ON audit(ticket) WHERE actor='admin' AND action='释放名额';
 CREATE TABLE IF NOT EXISTS usage_counts(day TEXT, event TEXT, hits INTEGER NOT NULL, PRIMARY KEY(day,event));
 CREATE TABLE IF NOT EXISTS page_counts(day TEXT, path TEXT, views INTEGER NOT NULL, browsers INTEGER NOT NULL, latest INTEGER NOT NULL, PRIMARY KEY(day,path));
 PRAGMA user_version=1;`
@@ -61,6 +64,7 @@ type Order struct {
 	Created, Paid, Delivered                                        int64
 }
 type Ticket struct {
+	Released         bool `json:",omitempty"`
 	ID               string
 	Version          int
 	Created, Updated int64
@@ -70,6 +74,8 @@ type Ticket struct {
 	Orders           []Order
 }
 type Input struct {
+	Day                                                   string
+	Offset                                                int
 	Path, LastDay                                         string
 	ID, Key, Action, Text, Level, Due, Expires, Reference string
 	Version, Amount                                       int
@@ -86,6 +92,7 @@ type counter struct {
 	until time.Time
 }
 type desk struct {
+	ipKey    [32]byte
 	pages    map[string]bool
 	db       *sql.DB
 	box      cipher.AEAD
@@ -149,7 +156,7 @@ func openDesk(dir, key, admin string, local bool) (*desk, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	d := &desk{db: db, box: box, admin: admin, local: local, sessions: map[string]session{}, limits: map[string]counter{}}
+	d := &desk{ipKey: sha256.Sum256(append([]byte("daily-ip-v1:"), raw...)), db: db, box: box, admin: admin, local: local, sessions: map[string]session{}, limits: map[string]counter{}}
 	if _, err = db.Exec(schema); err != nil {
 		db.Close()
 		return nil, err
@@ -295,7 +302,7 @@ func (d *desk) serve(w http.ResponseWriter, r *http.Request, host string) {
 			d.usage(w, in.Action, time.Now())
 			return
 		}
-		d.visit(w, in, time.Now())
+		d.visit(w, in, ip, time.Now())
 		return
 	}
 	if !d.allow("all"+ip, 180, time.Minute) || (one(cmd, "access", "admin/login") && !d.allow(cmd+ip, 12, 10*time.Minute)) {
@@ -351,6 +358,19 @@ func (d *desk) serve(w http.ResponseWriter, r *http.Request, host string) {
 	}
 	if admin && owner != "admin" {
 		respond(w, 403, result{"error": forbidden.message})
+		return
+	}
+	if cmd == "admin/ips" {
+		list, err := d.ipList(in.Day, in.Offset, time.Now())
+		if err != nil {
+			var p problem
+			if !errors.As(err, &p) {
+				p = problem{503, "IP 明细暂时不可用"}
+			}
+			respond(w, p.status, result{"error": p.message})
+			return
+		}
+		respond(w, 200, list)
 		return
 	}
 	if cmd == "admin/traffic" {
@@ -460,9 +480,8 @@ func (d *desk) runFrom(cmd string, in Input, owner, ip string) (any, error) {
 		if c := d.limits[limitKey]; c.n >= 10 && !now.After(c.until) {
 			return nil, problem{429, "本小时已成功提交 10 张工单，请于北京时间 " + c.until.In(shanghai).Format("15:04:05") + " 后再试"}
 		}
-		start := now.AddDate(0, 0, -(int(now.Weekday())+6)%7)
-		var count int
-		if err = tx.QueryRow("SELECT count(*) FROM tickets WHERE created>=?", time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, shanghai).Unix()).Scan(&count); err != nil {
+		count, err := weeklyUsed(tx, weekStart(now))
+		if err != nil {
 			return nil, err
 		}
 		if count >= opts.Weekly {
@@ -540,7 +559,9 @@ func (d *desk) runFrom(cmd string, in Input, owner, ip string) (any, error) {
 	if err = d.apply(tx, &t, in, admin, opts); err != nil {
 		return nil, err
 	}
-	t.Updated = time.Now().Unix()
+	if in.Action != "释放名额" {
+		t.Updated = time.Now().Unix()
+	}
 	t.Version++
 	if _, err = tx.Exec("UPDATE tickets SET data=? WHERE id=?", d.seal(t.ID, t), t.ID); err != nil {
 		return nil, err
@@ -553,7 +574,7 @@ func (d *desk) runFrom(cmd string, in Input, owner, ip string) (any, error) {
 	}
 	return t, tx.Commit()
 }
-func public(t Ticket) Ticket { t.Notes = nil; t.Form.Contact = ""; return t }
+func public(t Ticket) Ticket { t.Released = false; t.Notes = nil; t.Form.Contact = ""; return t }
 func (d *desk) audit(tx *sql.Tx, actor, action, id string, detail any) error {
 	_, err := tx.Exec("INSERT INTO audit(stamp,actor,action,ticket,detail) VALUES(?,?,?,?,?)", time.Now().Unix(), actor, action, id, d.seal("audit", detail))
 	return err

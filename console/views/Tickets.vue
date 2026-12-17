@@ -35,6 +35,7 @@ const metrics=computed(()=>{
 <section class="desk-metrics" aria-label="工单概览">
   <div v-for="[icon,name,value] in metrics" :key="icon"><DeskIcon :name="icon"/><span>{{ name }}</span><strong>{{ value }}</strong></div>
 </section>
+<p class="quota">本周新工单已用 {{ board.WeeklyUsed }} / {{ board.Settings.Weekly }} · 剩余 {{ Math.max(0,board.Settings.Weekly-board.WeeklyUsed) }} 个名额</p>
 <section class="desk-queue">
   <div class="desk-tools">
     <label><DeskIcon name="搜索"/><input type="search" aria-label="搜索工单" v-model="search" placeholder="搜索标题、编号、项目或状态"></label>
@@ -47,7 +48,7 @@ const metrics=computed(()=>{
     <span><strong>{{ t.Form.Title }}</strong><small>{{ t.ID }} · {{ t.Form.Category }} {{ t.Form.Alias }}</small></span>
     <span><b :class="{waiting:['待受理','待处理'].includes(t.State),done:group(t)==='已结'}">{{ t.State }}</b></span>
     <span>{{ last(t)?.Level || '普通支持' }}<small>{{ group(t) }} {{ last(t)?.Status!==group(t)?last(t)?.Status:'' }}</small></span>
-    <span>{{ when(t.Created) }}<small v-if="last(t)?.Due">约定 {{ when(last(t)!.Due) }}</small></span>
+    <span>{{ when(t.Created) }}<small v-if="t.Released">已释放名额</small><small v-if="last(t)?.Due">约定 {{ when(last(t)!.Due) }}</small></span>
     <DeskIcon name="进入"/>
   </RouterLink>
   <footer class="fm-head">
@@ -58,3 +59,4 @@ const metrics=computed(()=>{
 </section>
 </div>
 </template>
+<style scoped>.quota{margin:0 0 14px;color:var(--text-soft);font-size:14px}</style>

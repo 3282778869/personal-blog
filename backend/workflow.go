@@ -71,6 +71,20 @@ func (d *desk) all(tx *sql.Tx, visit func(Ticket)) error {
 	}
 	return rows.Err()
 }
+func weekStart(now time.Time) int64 {
+	now = now.In(shanghai)
+	start := now.AddDate(0, 0, -(int(now.Weekday())+6)%7)
+	return time.Date(start.Year(), start.Month(), start.Day(), 0, 0, 0, 0, shanghai).Unix()
+}
+
+// The audit entry is committed atomically with the ticket, and survives reopening.
+func weeklyUsed(tx *sql.Tx, start int64) (int, error) {
+	var count int
+	err := tx.QueryRow(`SELECT count(*) FROM tickets t WHERE created>=? AND NOT EXISTS
+ (SELECT 1 FROM audit WHERE ticket=t.id AND actor='admin' AND action='释放名额')`, start).Scan(&count)
+	return count, err
+}
+
 func (d *desk) list(tx *sql.Tx, opts Options) (result, error) {
 	items := []Ticket{}
 	income, refund := 0, 0
@@ -109,6 +123,11 @@ func (d *desk) list(tx *sql.Tx, opts Options) (result, error) {
 		return 1<<35 + t.Created
 	}
 	sort.SliceStable(items, func(i, j int) bool { return rank(items[i]) < rank(items[j]) })
+	start := weekStart(time.Now())
+	used, err := weeklyUsed(tx, start)
+	if err != nil {
+		return nil, err
+	}
 	rows, err := tx.Query("SELECT stamp,actor,action,ticket FROM audit ORDER BY seq DESC LIMIT 100")
 	if err != nil {
 		return nil, err
@@ -123,7 +142,7 @@ func (d *desk) list(tx *sql.Tx, opts Options) (result, error) {
 		}
 		logs = append(logs, result{"At": stamp, "Actor": actor, "Action": a, "ID": id})
 	}
-	return result{"Items": items, "Settings": opts, "Income": income, "Refund": refund, "Logs": logs}, rows.Err()
+	return result{"WeekStart": start, "WeeklyUsed": used, "Items": items, "Settings": opts, "Income": income, "Refund": refund, "Logs": logs}, rows.Err()
 }
 
 func (d *desk) reserve(tx *sql.Tx, order Order, opts Options) error {
@@ -180,6 +199,15 @@ func (d *desk) apply(tx *sql.Tx, t *Ticket, in Input, admin bool, opt Options) e
 	busy := o != nil && (one(o.Status, "待评估", "待确认", "待付款", "待核款", "已收款") || one(o.RefundStatus, "待审核", "退款中", "退款异常"))
 	if admin {
 		switch in.Action {
+		case "释放名额":
+			if t.Created < weekStart(now) {
+				return reject("只能释放本周提交的工单名额")
+			}
+			if t.Released {
+				return reject("该工单已释放名额")
+			}
+			t.Released = true
+			return nil
 		case "备注":
 			if msg == "" {
 				return reject("请填写内部备注")

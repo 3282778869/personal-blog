@@ -6,7 +6,7 @@ import { api, when } from '~/utils/support'
 const usage:Record<string,string>={'home/build':'建站指南','home/knowledge':'学习中心','home/tools':'开发工具','home/cases':'项目案例','home/support':'技术支持','home/workspace':'我的项目'}
 type Report = {
   Usage: Record<string,number>
-  Days: {Day:string; Views:number; Browsers:number}[]
+  Days: {Day:string; Views:number; IPs:number}[]
   Pages: {Path:string; Views:number}[]
   Total:number; Latest:number; Since:string
 }
@@ -21,17 +21,49 @@ const metrics = computed(() => {
   if (!data) return []
   return [
     ['访问统计','今日浏览量', data.Days[6].Views],
-    ['工单','今日访客估算', data.Days[6].Browsers],
+    ['工单','今日独立 IP', data.Days[6].IPs],
     ['待办','昨日浏览量', data.Days[5].Views],
     ['访问统计','累计浏览量', data.Total]
   ] as const
 })
+type IPList={Day:string; Items:{IP:string; Latest:number}[]; More:boolean}
+const details=ref<IPList>()
+const selected=ref('')
+const offset=ref(0)
+const detailError=ref('')
+let request=0
+function hide(){
+  request++
+  selected.value=''
+  details.value=undefined
+  detailError.value=''
+}
+async function show(day:string,start=0){
+  const seq=++request
+  if(day!==selected.value || start!==offset.value)details.value=undefined
+  selected.value=day
+  offset.value=start
+  detailError.value=''
+  try{
+    const data=await api<IPList>('admin/ips',{Day:day,Offset:start})
+    if(seq===request)details.value=data
+  }catch(e:any){
+    if(seq!==request)return
+    details.value=undefined
+    if(e.status===403)emit('expired',e.message)
+    else detailError.value=e.message
+  }
+}
 let timer:number
 async function refresh() {
   if (loading.value || document.hidden) return
   loading.value = true
   try {
     report.value = await api<Report>('admin/traffic')
+    if(selected.value){
+      if(report.value.Days.some(d=>d.Day===selected.value))void show(selected.value,offset.value)
+      else hide()
+    }
     updated.value = new Date().toLocaleTimeString('zh-CN',{hour12:false,timeZone:'Asia/Shanghai'})
     error.value = ''
   } catch (e:any) {
@@ -45,6 +77,7 @@ onMounted(() => {
   document.addEventListener('visibilitychange', refresh)
 })
 onBeforeUnmount(() => {
+  hide()
   window.clearInterval(timer)
   document.removeEventListener('visibilitychange', refresh)
 })
@@ -61,6 +94,32 @@ onBeforeUnmount(() => {
           <DeskIcon :name="icon"/><span>{{ name }}</span><strong>{{ value.toLocaleString('zh-CN') }}</strong>
         </div>
       </div>
+      <section class="desk-queue visitors">
+        <div class="fm-head">
+          <span>独立 IP · 北京时间每日去重，明细保留 7 天</span>
+          <button class="sd-link" :aria-expanded="!!selected" @click="selected?hide():show(report.Days[6].Day)">{{ selected?'收起明细':'查看 IP 明细' }}</button>
+        </div>
+        <template v-if="selected">
+          <div class="fm-head">
+            <select aria-label="访问日期" v-model="selected" @change="details=undefined;show(selected)">
+              <option v-for="day in [...report.Days].reverse()" :key="day.Day" :value="day.Day">{{ day.Day }} · {{ day.IPs }} 个 IP</option>
+            </select>
+            <span>最后访问时间</span>
+          </div>
+          <p v-if="!details" role="status">{{ detailError || '正在加载明细…' }}</p>
+          <template v-else>
+            <p v-if="!details.Items.length">当天暂无 IP 明细</p>
+            <div v-for="entry in details.Items" :key="entry.IP" class="rank">
+              <code>{{ entry.IP }}</code><time>{{ when(entry.Latest) }}</time>
+            </div>
+            <div v-if="offset || details.More" class="fm-head">
+              <button class="sd-link" :disabled="!offset" @click="show(selected,offset-50)">上一页</button>
+              <span>第 {{ offset/50+1 }} 页</span>
+              <button class="sd-link" :disabled="!details.More" @click="show(selected,offset+50)">下一页</button>
+            </div>
+          </template>
+        </template>
+      </section>
       <div class="traffic-grid">
         <section class="desk-queue">
           <h2>近 7 天浏览量</h2>
@@ -92,7 +151,7 @@ onBeforeUnmount(() => {
        </section>
       </div>
       <p v-if="report.Since">首条访问记录于 {{ report.Since }}。此前的日期没有统计数据。</p>
-      <p>打开、刷新或切换前台页面计一次浏览。访客按同一浏览器、同一域名每天估算一次，包含自己的访问。清除存储、跨设备或自动化访问会影响结果。</p>
+      <p>打开、刷新或切换前台页面计一次浏览。同一 IP 跨页面只计一次，共用网络的多人可能计为一个 IP。</p>
     </template>
   </section>
 </template>
@@ -100,6 +159,10 @@ onBeforeUnmount(() => {
 .traffic {
   .fm-head {margin-bottom:16px}
   p,time {font-size:13px;color:var(--text-soft)}
+  .visitors {margin-bottom:18px;font-size:14px}
+  .visitors .fm-head {padding:12px 20px;margin:0;gap:10px;flex-wrap:wrap}
+  .visitors code {overflow-wrap:anywhere}
+  .visitors select {background:transparent;color:inherit;border:1px solid var(--line);border-radius:8px;padding:6px}
   .traffic-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; margin-bottom:18px; }
   .desk-queue p {padding:16px 20px}
   .bars {display:grid; grid-template-columns:repeat(7,1fr); padding:0 10px; align-items:end; height:220px; border-bottom:1px solid var(--line)}

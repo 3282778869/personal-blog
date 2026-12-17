@@ -206,3 +206,62 @@ func TestSpecificFormErrors(t *testing.T) {
 		}
 	}
 }
+
+func TestReleaseWeeklySlot(t *testing.T) {
+	d := newDesk(t)
+	cfg := setup(t, d)
+	cfg.Weekly = 1
+	if _, err := d.run("admin/settings", Input{Settings: cfg}, "admin"); err != nil {
+		t.Fatal(err)
+	}
+	v, err := d.run("create", sample(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	first := v.(Ticket)
+	if _, err = d.run("create", sample(), ""); err == nil {
+		t.Fatal("quota not enforced")
+	}
+	v, err = d.run("admin/action", Input{ID: first.ID, Version: first.Version, Action: "回复", Text: "公开答复"}, "admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := v.(Ticket)
+	action := Input{ID: first.ID, Version: before.Version, Action: "释放名额"}
+	if _, err = d.run("action", action, first.ID); err == nil {
+		t.Fatal("customer released quota")
+	}
+	v, err = d.run("admin/action", action, "admin")
+	if err != nil {
+		t.Fatal(err)
+	}
+	after := v.(Ticket)
+	if !after.Released || after.Updated != before.Updated || after.State != before.State {
+		t.Fatal("unexpected change")
+	}
+	action.Version = after.Version
+	if _, err = d.run("admin/action", action, "admin"); err == nil {
+		t.Fatal("duplicate release")
+	}
+	v, err = d.run("view", Input{ID: first.ID}, first.ID)
+	if err != nil || v.(Ticket).Released || len(v.(Ticket).Messages) != 1 {
+		t.Fatal("public ticket", err)
+	}
+	if _, err = d.run("action", Input{ID: first.ID, Version: after.Version, Action: "补充", Text: "继续交流"}, first.ID); err != nil {
+		t.Fatal(err)
+	}
+	v, err = d.run("admin/list", Input{}, "admin")
+	if err != nil || v.(result)["WeeklyUsed"] != 0 {
+		t.Fatal("quota not restored", err)
+	}
+	if _, err = d.run("create", sample(), ""); err != nil {
+		t.Fatal(err)
+	}
+	if _, err = d.run("create", sample(), ""); err == nil {
+		t.Fatal("extra quota")
+	}
+	first.Created = weekStart(time.Now()) - 1
+	if err = d.apply(nil, &first, action, true, cfg); err == nil {
+		t.Fatal("prior week release")
+	}
+}

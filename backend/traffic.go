@@ -1,7 +1,10 @@
 package main
 
 import (
+	"crypto/hmac"
+	"crypto/sha256"
 	"io/fs"
+	"net"
 	"net/http"
 	"regexp"
 	"sort"
@@ -29,21 +32,89 @@ func publicPages(files fs.FS) map[string]bool {
 	return pages
 }
 
-func (d *desk) visit(w http.ResponseWriter, in Input, now time.Time) {
-	if !d.pages[in.Path] {
-		respond(w, 400, result{"error": "未知页面"})
+func firstIPDay(now time.Time) string {
+	return now.In(shanghai).AddDate(0, 0, -6).Format(time.DateOnly)
+}
+
+func (d *desk) visit(w http.ResponseWriter, in Input, ip string, now time.Time) {
+	addr := net.ParseIP(ip)
+	if !d.pages[in.Path] || addr == nil {
+		respond(w, 400, result{"error": "无效访问"})
 		return
 	}
+	if err := d.countVisit(in.Path, addr.String(), now); err != nil {
+		w.WriteHeader(503)
+		return
+	}
+	respond(w, 200, result{"day": now.In(shanghai).Format(time.DateOnly)})
+}
+
+func (d *desk) countVisit(path, ip string, now time.Time) error {
 	day := now.In(shanghai).Format(time.DateOnly)
-	// The browser stores the last counted day, never a unique ID.
-	first := in.LastDay != day && in.LastDay != "disabled"
-	_, err := d.db.Exec(`INSERT INTO page_counts(day,path,views,browsers,latest) VALUES (?,?,1,?,?)
- ON CONFLICT(day,path) DO UPDATE SET views=views+1,browsers=browsers+excluded.browsers,latest=excluded.latest`, day, in.Path, first, now.Unix())
+	mac := hmac.New(sha256.New, d.ipKey[:])
+	mac.Write([]byte(day + "|" + ip))
+	tag := mac.Sum(nil)
+	tx, err := d.db.Begin()
 	if err != nil {
-		respond(w, 503, result{"error": "统计暂时不可用"})
-		return
+		return err
 	}
-	respond(w, 200, result{"day": day})
+	defer tx.Rollback()
+	// Never store an IP-to-page association. The keyed tag changes every day.
+	row, err := tx.Exec("INSERT INTO daily_ips VALUES(?,?,?,?) ON CONFLICT(day,tag) DO NOTHING", day, tag, d.seal(day+string(tag), ip), now.Unix())
+	if err != nil {
+		return err
+	}
+	first, err := row.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if first == 0 {
+		_, err = tx.Exec("UPDATE daily_ips SET latest=MAX(latest,?) WHERE day=? AND tag=?", now.Unix(), day, tag)
+	} else {
+		_, err = tx.Exec("INSERT INTO usage_counts VALUES(?,'unique-ip',1) ON CONFLICT(day,event) DO UPDATE SET hits=hits+1", day)
+	}
+	if err != nil {
+		return err
+	}
+	_, err = tx.Exec(`INSERT INTO page_counts(day,path,views,browsers,latest) VALUES (?,?,1,0,?)
+ ON CONFLICT(day,path) DO UPDATE SET views=views+1,latest=MAX(latest,excluded.latest)`, day, path, now.Unix())
+	if err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+type visitor struct {
+	IP     string
+	Latest int64
+}
+
+func (d *desk) ipList(day string, offset int, now time.Time) (result, error) {
+	today := now.In(shanghai).Format(time.DateOnly)
+	if day == "" {
+		day = today
+	}
+	if _, err := time.Parse(time.DateOnly, day); err != nil || day < firstIPDay(now) || day > today || offset < 0 {
+		return nil, reject("日期或页码无效")
+	}
+	rows, err := d.db.Query("SELECT tag,address,latest FROM daily_ips WHERE day=? ORDER BY latest DESC,tag LIMIT 51 OFFSET ?", day, offset)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	entries := []visitor{}
+	for rows.Next() {
+		var tag, blob []byte
+		var item visitor
+		if err := rows.Scan(&tag, &blob, &item.Latest); err != nil {
+			return nil, err
+		}
+		if err := d.read(day+string(tag), blob, &item.IP); err != nil {
+			return nil, err
+		}
+		entries = append(entries, item)
+	}
+	return result{"Day": day, "More": len(entries) > 50, "Items": entries[:min(50, len(entries))]}, rows.Err()
 }
 
 func (d *desk) usage(w http.ResponseWriter, event string, now time.Time) {
@@ -60,8 +131,8 @@ func (d *desk) usage(w http.ResponseWriter, event string, now time.Time) {
 }
 
 type trafficDay struct {
-	Day             string
-	Views, Browsers int
+	Day        string
+	Views, IPs int
 }
 type pageRank struct {
 	Path  string
@@ -85,7 +156,7 @@ func (d *desk) traffic(now time.Time) (trafficReport, error) {
 	if err != nil {
 		return out, err
 	}
-	rows, err := d.db.Query("SELECT day,path,views,browsers FROM page_counts WHERE day BETWEEN ? AND ?", out.Days[0].Day, out.Days[6].Day)
+	rows, err := d.db.Query("SELECT day,path,views FROM page_counts WHERE day BETWEEN ? AND ?", out.Days[0].Day, out.Days[6].Day)
 	if err != nil {
 		return out, err
 	}
@@ -93,14 +164,14 @@ func (d *desk) traffic(now time.Time) (trafficReport, error) {
 	counts := map[string]int{}
 	for rows.Next() {
 		var day, path string
-		var views, browsers int
-		if err := rows.Scan(&day, &path, &views, &browsers); err != nil {
+		var views int
+		if err := rows.Scan(&day, &path, &views); err != nil {
 			return out, err
 		}
 		for i, v := range out.Days {
 			if v.Day == day {
 				out.Days[i].Views += views
-				out.Days[i].Browsers += browsers
+
 				break
 			}
 		}
@@ -122,18 +193,27 @@ func (d *desk) traffic(now time.Time) (trafficReport, error) {
 	if err := rows.Err(); err != nil {
 		return out, err
 	}
-	events, err := d.db.Query("SELECT event,SUM(hits) FROM usage_counts WHERE day BETWEEN ? AND ? GROUP BY event", out.Days[0].Day, out.Days[6].Day)
+	events, err := d.db.Query("SELECT day,event,hits FROM usage_counts WHERE day BETWEEN ? AND ?", out.Days[0].Day, out.Days[6].Day)
 	if err != nil {
 		return out, err
 	}
 	defer events.Close()
 	for events.Next() {
-		var key string
+		var day, key string
 		var n int
-		if err := events.Scan(&key, &n); err != nil {
+		if err := events.Scan(&day, &key, &n); err != nil {
 			return out, err
 		}
-		out.Usage[key] = n
+		if key == "unique-ip" {
+			for i, v := range out.Days {
+				if v.Day == day {
+					out.Days[i].IPs = n
+					break
+				}
+			}
+		} else {
+			out.Usage[key] += n
+		}
 	}
 	if err := events.Err(); err != nil {
 		return out, err

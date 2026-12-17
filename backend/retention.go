@@ -15,6 +15,9 @@ func (d *desk) maintain(now time.Time) error {
 		return err
 	}
 	defer tx.Rollback()
+	if _, err = tx.Exec("DELETE FROM daily_ips WHERE day < ?", firstIPDay(now)); err != nil {
+		return err
+	}
 	var changes []Ticket
 	err = d.all(tx, func(t Ticket) {
 		edited := false

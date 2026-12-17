@@ -14,6 +14,7 @@ export type ServiceOrder = {
   Created:number; Paid:number; Delivered:number
 }
 export type Ticket = {
+  Released?:boolean
   ID:string; Version:number; Created:number; Updated:number; State:string
   Form:Submission; Messages:Note[]|null; Notes:Note[]|null; Orders:ServiceOrder[]|null
 }

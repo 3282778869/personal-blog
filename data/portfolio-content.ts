@@ -18,6 +18,28 @@ export const skills: SkillDetail[] = [
 ]
 
 export const posts: PostDetail[] = [
+  {
+    slug: 'go-publication-visibility', title: '上午十点发布的文章，九点五十九分该返回什么？',
+    description: '沿着博客的 Go 后端规划，把发布时间落实到列表、详情和站点地图的同一组验收用例。',
+    category: '内容 API', date: '2026-12-12', readTime: '3 分钟',
+    lead: '假设编辑提前一天填好文章，把发布时间设在北京时间上午十点。九点五十九分，有人从聊天记录里点开了它的永久链接。这个请求比首页上的发布按钮更能检验后端设计。',
+    sections: [
+      { title: '把十点写成一个可以比较的值', paragraphs: ['按设计稿，公开内容要同时满足已发布、未归档和已到发布时间。编辑输入的北京时间 10:00 对应同一天的 02:00 UTC。写入前先确定时区，数据库按 UTC 保存，查询用 published_at <= UTC_TIMESTAMP(3) 判断。等号决定了整点这一毫秒的结果。'] },
+      { title: '拿同一篇文章走三个入口', paragraphs: ['给文章一个固定 slug，分别请求列表、详情和 sitemap.xml。详情要按相同的公开条件查 slug，否则访客可能提前读到一篇列表里还找不到的文章。'], points: ['01:59:59.999 UTC：列表无此项，公开详情返回 404，站点地图无此 URL。', '02:00:00.000 UTC：列表含此项，详情返回正文，站点地图出现原来的永久链接。', '归档后再次请求三个入口，结果应回到第一组。'] },
+      { title: '提前访问留下的 404 也要算进去', paragraphs: ['先绕过缓存验证上述用例，再经过实际的 Nuxt 渲染和缓存路径重跑。若源站整点开始返回 200，而普通访客仍看到 404，检查发布前的响应是否被共享缓存保存。首期可以让这类 404 使用 Cache-Control: no-store；列表和站点地图则要约定可接受的延迟，并按这个期限验收。'] }
+    ]
+  },
+  {
+    slug: 'go-synctest-deadline', title: '用 Go 的虚拟时钟测一次内容查询超时',
+    description: '把慢查询换成可控的假仓库，用 testing/synctest 检查截止前后两个瞬间。',
+    category: 'Go 测试', date: '2026-12-12', readTime: '3 分钟',
+    lead: '给内容查询留 200 毫秒预算。测试里真睡 201 毫秒，看似留了余量，到了繁忙的 CI 上依然可能先读到旧状态。Go 1.25 转为正式提供的 testing/synctest，可以把这项检查放进拥有独立时钟的测试环境。',
+    sections: [
+      { title: '让假仓库只等待一件事', paragraphs: ['在 synctest.Test 的回调里，用 context.WithTimeout 创建 200 毫秒的查询上下文，把它交给模拟仓库。仓库只等待 ctx.Done()，随后将 ctx.Err() 写到容量为一的结果通道。这样一次测试就能观察调用方有没有把截止时间传下去。'] },
+      { title: '在第 199 和第 200 毫秒各看一次', paragraphs: ['先用 time.Sleep 推进 199 毫秒，再调用 synctest.Wait，让测试环境内其他协程运行到退出或稳定阻塞。此时用带 default 的 select 检查结果通道，应当还没有返回值。再推进一毫秒并再次 Wait，结果通道应当已经收到 context.DeadlineExceeded。第二次也用非阻塞读取，缺少结果时直接报告断言失败。'] },
+      { title: '给数据库单独留一项验收', paragraphs: ['虚拟时钟只覆盖测试环境内的 Go 代码。MySQL 的 UTC_TIMESTAMP(3) 仍读取数据库自己的时间。检验实际驱动能否取消查询，需要另外启动测试数据库，经过真正的 database/sql 调用并观察返回错误。把这两项分开，失败时就能区分截止时间传递错误和数据库集成问题。'] }
+    ]
+  },
   { slug: 'first-screen-priority', title: '首屏为什么要先讲重点', description: '从内容顺序、关键资源和用户决策三个角度，建立首屏判断方法。', category: '性能体验', date: '2026-07-12', readTime: '8 分钟', lead: '首屏优化不是单纯追求一个性能分数，而是让最重要的信息更早、更加稳定地到达用户。', sections: [{ title: '先确定首屏任务', paragraphs: ['不同页面的首屏任务并不相同：产品官网需要说明价值，工具页需要尽快提供输入，管理系统需要呈现状态和待办。先明确任务，才能决定哪些内容值得占据最昂贵的首屏空间。'], points: ['一句话说明页面价值', '一个明确的主要操作', '必要的可信信息或状态'] }, { title: '资源优先级必须服务内容', paragraphs: ['图片、字体和脚本的优先级应该与内容重要性一致。首屏装饰图不能阻塞标题，非关键动画不应该抢占主线程，服务端输出应尽可能包含完整的核心语义。'] }, { title: '用稳定性建立信任', paragraphs: ['布局跳动、按钮延迟出现和字体闪烁都会削弱信任。通过图片尺寸、骨架边界和渐进增强，可以让页面在加载过程中保持稳定。'] }] },
   { slug: 'scroll-storytelling', title: '滚动叙事怎样才不油腻', description: '控制动画目的、节奏和触发方式，让滚动动效真正帮助阅读。', category: '交互动效', date: '2026-07-12', readTime: '9 分钟', lead: '滚动动画最容易从“帮助理解”滑向“展示技巧”，判断标准应该始终是内容是否更容易被读懂。', sections: [{ title: '每段动画只承担一个任务', paragraphs: ['入场负责建立顺序，进度负责表达位置，视差负责区分层级。一个元素同时旋转、缩放、模糊和横移，通常意味着动效缺少明确目的。'] }, { title: '触发位置要符合阅读速度', paragraphs: ['内容进入视口后应尽快可读，不让用户等待动画结束。移动端滚动速度更快，触发距离和位移幅度应该进一步收紧。'], points: ['控件反馈约 150–220ms', '普通内容入场约 500–800ms', '避免大段正文逐字出现'] }, { title: '静态模式必须完整', paragraphs: ['减少动态模式、脚本失败或页面打印时，内容仍应保持正确顺序。这也是检验动效是否只是增强层的最好方式。'] }] },
   { slug: 'mobile-thumb-design', title: '移动端界面要照顾拇指', description: '从触控目标、导航结构和信息密度出发，重新设计移动端体验。', category: '移动端', date: '2026-07-12', readTime: '7 分钟', lead: '移动端适配不是把桌面页面缩小，而是面对更窄视口、更近距离和单手操作重新安排界面。', sections: [{ title: '操作目标需要真正可触达', paragraphs: ['按钮的视觉尺寸、实际点击区域和相邻控件距离需要一起考虑。高频操作应放在容易触达的位置，危险操作要避免和普通入口紧邻。'] }, { title: '导航容量要有上限', paragraphs: ['当栏目增加时，持续压缩字号并不能解决问题。折叠菜单需要明确当前页、关闭方式和键盘焦点顺序。'] }, { title: '内容密度随场景变化', paragraphs: ['移动端可以减少次要指标和装饰，但不能隐藏完成任务所需的信息。表格和长代码应提供横向容器或更适合小屏的结构。'] }] },
@@ -36,7 +58,7 @@ export const getSkill = (slug: string) => skills.find(item => item.slug === slug
 export const getPost = (slug: string) => posts.find(item => item.slug === slug)
 
 const foundationPosts = new Set(['javascript-event-loop', 'vue-reactivity', 'flex-grid-layout', 'http-cache'])
-const engineeringPosts = new Set(['component-boundaries', 'token-refresh-queue', 'nuxt-ssr-data', 'git-team-workflow'])
+const engineeringPosts = new Set(['go-publication-visibility', 'go-synctest-deadline', 'component-boundaries', 'token-refresh-queue', 'nuxt-ssr-data', 'git-team-workflow'])
 
 export function getPostCategory(slug: string) {
   if (foundationPosts.has(slug)) return '基础原理'

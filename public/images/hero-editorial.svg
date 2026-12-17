@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 820" role="img" aria-labelledby="title desc">
+  <title id="title">前端设计与工程编辑插画</title>
+  <desc id="desc">由网格、几何色块、页面模块和排版标记组成的抽象画板</desc>
+  <rect width="720" height="820" fill="#F1EEE6"/>
+  <g stroke="#191919" stroke-width="1" opacity=".16">
+    <path d="M0 82H720M0 164H720M0 246H720M0 328H720M0 410H720M0 492H720M0 574H720M0 656H720M0 738H720"/>
+    <path d="M72 0V820M144 0V820M216 0V820M288 0V820M360 0V820M432 0V820M504 0V820M576 0V820M648 0V820"/>
+  </g>
+  <rect x="52" y="54" width="372" height="462" fill="#2457F5"/>
+  <circle cx="555" cy="167" r="112" fill="#FF5B35"/>
+  <rect x="470" y="312" width="196" height="414" fill="#B8D957"/>
+  <rect x="93" y="112" width="454" height="330" fill="#FCFAF4" stroke="#191919" stroke-width="3"/>
+  <path d="M93 170H547" stroke="#191919" stroke-width="3"/>
+  <circle cx="122" cy="141" r="7" fill="#191919"/>
+  <circle cx="148" cy="141" r="7" fill="#FF5B35"/>
+  <path d="M188 141H300" stroke="#191919" stroke-width="7"/>
+  <rect x="126" y="211" width="128" height="177" fill="#2457F5"/>
+  <path d="M286 226H494M286 267H458M286 308H510" stroke="#191919" stroke-width="13"/>
+  <path d="M286 358H410" stroke="#FF5B35" stroke-width="13"/>
+  <rect x="52" y="574" width="345" height="166" fill="#191919"/>
+  <path d="M88 622H278M88 657H340M88 692H228" stroke="#FCFAF4" stroke-width="10"/>
+  <path d="M431 542l210 210" stroke="#191919" stroke-width="3"/>
+  <path d="M641 542L431 752" stroke="#191919" stroke-width="3"/>
+  <circle cx="431" cy="542" r="9" fill="#191919"/>
+  <circle cx="641" cy="752" r="9" fill="#191919"/>
+  <text x="582" y="789" fill="#191919" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="3">FEI MAO / 01</text>
+</svg>

@@ -2,6 +2,7 @@
 import { getPost, getPostCategory, posts } from '~/data/portfolio-content'
 import { guides } from '~/data/beginner-content'
 import { problemSolutions } from '~/data/problem-solutions'
+import { joinKeywords, postKeywords, siteSeo } from '~/data/seo-content'
 
 const route = useRoute()
 const post = computed(() => getPost(String(route.params.slug)))
@@ -9,19 +10,55 @@ const guide = computed(() => guides[String(route.params.slug)])
 const problem = computed(() => problemSolutions[String(route.params.slug)])
 if (!post.value) throw createError({ statusCode: 404, statusMessage: '内容不存在' })
 
-useSeoMeta({ title: () => post.value!.title, description: () => post.value!.description })
-useHead({ titleTemplate: '%s · 肥猫 · 前端工程师' })
+const keywords = computed(() => postKeywords[post.value!.slug] ?? [post.value!.title, getPostCategory(post.value!.slug), '前端开发'])
+
+useSeoMeta({
+  title: () => `${post.value!.title}：${keywords.value.slice(0, 2).join('、')}`,
+  description: () => `${post.value!.description} 本文介绍${keywords.value.slice(0, 4).join('、')}等前端实践。`,
+  keywords: () => joinKeywords(keywords.value),
+  ogTitle: () => post.value!.title,
+  ogDescription: () => post.value!.description,
+  ogType: 'article',
+  articlePublishedTime: () => post.value!.date,
+  articleAuthor: [siteSeo.author],
+  articleTag: () => keywords.value
+})
+useHead(() => ({
+  titleTemplate: '%s · 肥猫开发指南',
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'TechArticle',
+        headline: post.value!.title,
+        description: post.value!.description,
+        datePublished: post.value!.date,
+        dateModified: post.value!.date,
+        inLanguage: 'zh-CN',
+        articleSection: getPostCategory(post.value!.slug),
+        keywords: keywords.value,
+        author: { '@type': 'Person', name: siteSeo.author },
+        publisher: { '@type': 'Person', name: siteSeo.author }
+      })
+    }
+  ]
+}))
 </script>
 
 <template>
   <main id="main-content" class="site-shell subpage-shell" tabindex="-1">
     <SiteNav />
+    <LearningLayout>
     <article v-if="post" class="content-detail article-detail">
       <header class="content-detail__hero">
-        <NuxtLink class="content-detail__back" to="/#posts">← 返回内容列表</NuxtLink>
+        <NuxtLink class="content-detail__back" to="/articles">← 返回内容列表</NuxtLink>
         <div class="article-detail__meta"><span>{{ getPostCategory(post.slug) }}</span><time>{{ post.date }}</time></div>
         <h1>{{ post.title }}</h1>
         <p>{{ post.lead }}</p>
+        <div class="article-detail__meta" aria-label="本文主题">
+          <span v-for="keyword in keywords" :key="keyword">{{ keyword }}</span>
+        </div>
       </header>
       <section v-if="guide" class="beginner-guide">
         <div><p class="eyebrow">先用白话理解</p><h2>这篇内容在讲什么？</h2><p>{{ guide.plain }}</p></div>
@@ -53,6 +90,7 @@ useHead({ titleTemplate: '%s · 肥猫 · 前端工程师' })
         <NuxtLink v-for="item in posts.filter(item => item.slug !== post!.slug)" :key="item.slug" :to="`/posts/${item.slug}`">{{ item.title }}</NuxtLink>
       </nav>
     </article>
+    </LearningLayout>
     <SiteFooter />
   </main>
 </template>

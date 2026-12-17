@@ -1,4 +1,6 @@
-# 肥猫 · 前端工程与产品实践
+# 肥猫开发指南 · 从编程语言到网站上线
+
+当前 Go 发布版使用 `npm run build:go`，详见 [构建、部署与回滚说明](docs/go-release.md)。原 Node / PM2 方式保留用于兼容，不提供 Go 搜索和路线推荐接口。
 
 Nuxt 3 SSR frontend portfolio with real project experience, GSAP motion, multilingual content, and responsive interaction design.
 

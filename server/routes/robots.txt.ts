@@ -4,12 +4,19 @@ export default defineEventHandler((event) => {
 
   setHeader(event, 'content-type', 'text/plain; charset=utf-8')
   return [
+    '# Baidu search crawler',
     'User-agent: Baiduspider',
     'Allow: /',
     '',
+    '# Baidu image crawler',
+    'User-agent: Baiduspider-image',
+    'Allow: /images/',
+    'Allow: /favicon.ico',
+    'Allow: /favicon.svg',
+    '',
+    '# Other search engines',
     'User-agent: *',
     'Allow: /',
-    'Disallow: /_nuxt/',
     '',
     `Sitemap: ${origin}/sitemap.xml`,
     ''

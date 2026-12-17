@@ -1,25 +1,53 @@
 <script setup lang="ts">
 import { getSkill, skills } from '~/data/portfolio-content'
 import { guides } from '~/data/beginner-content'
+import { joinKeywords, siteSeo, skillKeywords } from '~/data/seo-content'
 
 const route = useRoute()
 const skill = computed(() => getSkill(String(route.params.slug)))
 const guide = computed(() => guides[String(route.params.slug)])
 if (!skill.value) throw createError({ statusCode: 404, statusMessage: '能力页面不存在' })
 
-useSeoMeta({ title: () => `${skill.value!.name} · 核心能力`, description: () => skill.value!.intro })
-useHead({ titleTemplate: '%s · 肥猫 · 前端工程师' })
+const keywords = computed(() => skillKeywords[skill.value!.slug] ?? [skill.value!.name, '前端开发', '前端工程实践'])
+
+useSeoMeta({
+  title: () => `${skill.value!.name}：${keywords.value.slice(0, 2).join('、')}`,
+  description: () => `${skill.value!.intro} 重点包括${keywords.value.slice(0, 4).join('、')}。`,
+  keywords: () => joinKeywords(keywords.value),
+  ogTitle: () => `${skill.value!.name} · ${siteSeo.name}`,
+  ogDescription: () => skill.value!.intro,
+  ogType: 'article'
+})
+useHead(() => ({
+  titleTemplate: '%s · 肥猫开发指南',
+  script: [
+    {
+      type: 'application/ld+json',
+      innerHTML: JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Article',
+        headline: skill.value!.name,
+        description: skill.value!.intro,
+        inLanguage: 'zh-CN',
+        keywords: keywords.value,
+        author: { '@type': 'Person', name: siteSeo.author }
+      })
+    }
+  ]
+}))
 </script>
 
 <template>
   <main id="main-content" class="site-shell subpage-shell" tabindex="-1">
     <SiteNav />
+    <LearningLayout>
     <article v-if="skill" class="content-detail">
       <header class="content-detail__hero">
-        <NuxtLink class="content-detail__back" to="/#tech">← 返回核心能力</NuxtLink>
+        <NuxtLink class="content-detail__back" to="/frontend-skills">← 返回核心能力</NuxtLink>
         <p class="eyebrow">核心能力 / {{ skill.summary }}</p>
         <h1>{{ skill.name }}</h1>
         <p>{{ skill.intro }}</p>
+        <p class="eyebrow">相关主题 / {{ keywords.join(' · ') }}</p>
       </header>
       <section v-if="guide" class="beginner-guide">
         <div><p class="eyebrow">先用白话理解</p><h2>这项能力到底是什么？</h2><p>{{ guide.plain }}</p></div>
@@ -48,6 +76,7 @@ useHead({ titleTemplate: '%s · 肥猫 · 前端工程师' })
         <NuxtLink v-for="item in skills.filter(item => item.slug !== skill!.slug)" :key="item.slug" :to="`/skills/${item.slug}`">{{ item.name }}</NuxtLink>
       </nav>
     </article>
+    </LearningLayout>
     <SiteFooter />
   </main>
 </template>

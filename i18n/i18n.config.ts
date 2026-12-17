@@ -5,10 +5,10 @@ export default defineI18nConfig(() => ({
   messages: {
     'zh-CN': {
       seo: {
-        title: '首页',
-        siteName: '肥猫 · 前端工程师',
-        description: '肥猫的前端工程与产品实践，聚焦界面实现、交互细节、工程取舍和技术落地。',
-        ogDescription: '前端工程与产品实践首页，展示真实项目经验、技术能力和交付方法。'
+        title: '从编程语言到网站上线的完整开发指南',
+        siteName: '肥猫开发指南',
+        description: '跟着十步建站路线，借助 AI 整理需求、完成开发并验证上线结果。',
+        ogDescription: '面向学习者与开发者的软件开发知识站，讲清一个网站从想法到上线运营的完整过程。'
       },
       nav: {
         aria: '主导航',
@@ -16,9 +16,12 @@ export default defineI18nConfig(() => ({
         brand: '肥猫',
         mark: '肥',
         tech: '首页',
+        process: '开发全流程',
         lab: '项目实践',
         radar: '技术雷达',
         playbook: '实用工具',
+        ai: 'AI 模型',
+        learning: '学习指南',
         posts: '文章',
         about: '关于',
         contact: '联系',
@@ -31,18 +34,18 @@ export default defineI18nConfig(() => ({
         midnight: '午夜'
       },
       hero: {
-        eyebrow: 'WEB 前端工程师 / 产品实践',
-        title: '前端工程与产品实践',
-        lead: '围绕前端基础、工程实践和体验优化，把复杂技术问题拆成容易理解、可以落地的解决方案。',
-        primary: '阅读文章',
-        secondary: '查看技术',
+        eyebrow: '前端工程师，也在意字距、留白和手感',
+        title: '拆开前端问题，讲清原理，给出解法',
+        lead: '从真实开发问题出发，分析 JavaScript、Vue 3、TypeScript 与 Nuxt 3 的运行原理和工程取舍。不堆术语，只讲问题为什么发生、如何定位，以及怎样稳定解决。',
+        primary: '阅读技术分析',
+        secondary: '浏览技术专题',
         stats: {
-          core: '技术方向',
-          coreValue: 'Vue 3 + TypeScript',
-          motion: '内容结构',
-          motionValue: '问题 → 原因 → 方案',
-          focus: '阅读方式',
-          focusValue: '白话解释 + 示例代码'
+          core: '分析范围',
+          coreValue: 'JS · Vue · Nuxt',
+          motion: '分析路径',
+          motionValue: '现象 → 原理 → 解法',
+          focus: '内容标准',
+          focusValue: '可理解 · 可复现'
         },
         signalAria: '作者状态',
         signalLabel: '当前关注',
@@ -309,6 +312,8 @@ export default defineI18nConfig(() => ({
         lab: '專案實踐',
         radar: '技術雷達',
         playbook: '實用工具',
+        ai: 'AI 模型',
+        learning: '學習指南',
         posts: '文章',
         about: '關於',
         contact: '聯絡',
@@ -598,6 +603,8 @@ export default defineI18nConfig(() => ({
         lab: 'Project Work',
         radar: 'Radar',
         playbook: 'Tools',
+        ai: 'AI Models',
+        learning: 'Learn',
         posts: 'Posts',
         about: 'About',
         contact: 'Contact',

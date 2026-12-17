@@ -15,12 +15,12 @@ module.exports = {
       time: true,
       env: {
         NODE_ENV: 'production',
-        HOST: '0.0.0.0',
+        HOST: '127.0.0.1',
         PORT: '3000'
       },
       env_production: {
         NODE_ENV: 'production',
-        HOST: '0.0.0.0',
+        HOST: '127.0.0.1',
         PORT: '3000'
       }
     }

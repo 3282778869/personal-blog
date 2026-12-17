@@ -1,23 +1,15 @@
 <script setup lang="ts">
-const { t } = useI18n()
-const year = new Date().getFullYear()
+import {footers} from '~/data/navigation'
 </script>
-
 <template>
-  <footer class="site-footer">
-    <div class="site-footer__inner">
-      <div>
-        <strong>{{ t('seo.siteName') }}</strong>
-        <p>{{ t('seo.description') }}</p>
-      </div>
-      <nav aria-label="页尾导航">
-        <NuxtLink to="/">{{ t('nav.home') }}</NuxtLink>
-        <NuxtLink to="/projects">{{ t('nav.lab') }}</NuxtLink>
-        <NuxtLink to="/tech-radar">{{ t('nav.radar') }}</NuxtLink>
-        <NuxtLink to="/tools">{{ t('nav.playbook') }}</NuxtLink>
-        <a href="mailto:pini001206@163.com">{{ t('nav.contact') }}</a>
-      </nav>
-      <small>© {{ year }} Fei Mao</small>
-    </div>
-  </footer>
+ <footer class="v-footer">
+  <nav aria-label="页尾导航">
+   <div v-for="group in footers" :key="group.title">
+    <strong>{{ group.title }}</strong>
+    <NuxtLink v-for="d in group.items" :key="d.path" :to="d.path">{{ d.title }}</NuxtLink>
+    <a v-if="group.title==='关于网站'" href="mailto:pini001206@163.com">联系肥猫</a>
+   </div>
+  </nav>
+  <div>© {{ new Date().getFullYear() }} 肥猫开发指南</div>
+ </footer>
 </template>

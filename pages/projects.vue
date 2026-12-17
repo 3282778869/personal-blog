@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { joinKeywords, pageKeywords } from '~/data/seo-content'
+
 type LabItem = { label: string; title: string; text: string; accent: string }
 
 const { t, tm } = useI18n()
@@ -19,7 +21,14 @@ const copy = {
     deliveryText: '工作不只停留在页面还原，也涵盖数据流、组件复用、鉴权、错误处理、性能、响应式与跨平台打包。', deliveryCta: '查看技术雷达'
   }
 
-useSeoMeta({ title: copy.title, description: copy.description })
+useSeoMeta({
+  title: '前端项目经验：Vue 3、TypeScript、Nuxt SSR 与 Electron',
+  description: copy.description,
+  keywords: joinKeywords(pageKeywords.projects),
+  ogTitle: copy.title,
+  ogDescription: copy.description,
+  ogType: 'website'
+})
 useHead({ titleTemplate: () => `%s · ${t('seo.siteName')}` })
 </script>
 

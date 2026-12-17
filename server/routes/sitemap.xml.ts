@@ -1,4 +1,4 @@
-import { posts, skills } from '~/data/portfolio-content'
+import {directory} from '~/data/navigation'
 
 type SitemapEntry = {
   path: string
@@ -20,24 +20,11 @@ function escapeXml(value: string) {
 export default defineEventHandler((event) => {
   const configuredUrl = useRuntimeConfig(event).public.siteUrl
   const origin = (configuredUrl || getRequestURL(event).origin).replace(/\/$/, '')
-  const staticPages: SitemapEntry[] = [
-    { path: '/', changefreq: 'weekly', priority: '1.0' },
-    { path: '/projects', changefreq: 'monthly', priority: '0.8' },
-    { path: '/tools', changefreq: 'monthly', priority: '0.8' },
-    { path: '/tech-radar', changefreq: 'monthly', priority: '0.7' }
-  ]
-  const postPages: SitemapEntry[] = posts.map(post => ({
-    path: `/posts/${post.slug}`,
-    lastmod: post.date,
-    changefreq: 'monthly',
-    priority: '0.8'
+  const entries:SitemapEntry[]=directory.filter(d=>!d.hidden).map(d=>({
+    path:d.path,lastmod:d.date,changefreq:d.parent==='/'?'weekly':'monthly',
+    priority:d.path==='/'?'1.0':d.parent==='/'?'0.9':'0.8'
   }))
-  const skillPages: SitemapEntry[] = skills.map(skill => ({
-    path: `/skills/${skill.slug}`,
-    changefreq: 'monthly',
-    priority: '0.7'
-  }))
-  const urls = [...staticPages, ...postPages, ...skillPages]
+  const urls=entries
     .map(item => [
       '  <url>',
       `    <loc>${escapeXml(`${origin}${item.path === '/' ? '' : item.path}`)}</loc>`,
